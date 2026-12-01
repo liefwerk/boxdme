@@ -28,10 +28,34 @@ uvicorn app.main:app --reload
 
 Open <http://127.0.0.1:8000>.
 
-## One-liner after a git pull
+## Deploy
+
+Every push to `main` deploys automatically through Woodpecker (`.woodpecker.yaml`):
+
+1. The `test` step runs `pytest`; a failure stops the deploy.
+2. The `deploy` step copies `app/`, `deploy/`, `pyproject.toml` and `README.md` into
+   `/home/liefwerk/apps/boxdme` (`.env`, `.venv` and `boxdme.sqlite3` are left alone)
+   and touches `.deploy-trigger`.
+3. On the server, `boxdme-deploy.path` sees the trigger and runs `boxdme-deploy.service`, which
+   fixes file ownership, runs `pip install -e .`, reloads systemd and restarts `boxdme.service`.
+
+The Woodpecker repo must be **trusted** (with volumes allowed) for the host mount to work.
+
+### One-time server setup
+
+The units are linked rather than copied, so later changes to `deploy/` arrive with the next deploy:
 
 ```bash
-cd /home/liefwerk/apps/boxdme && git pull && source .venv/bin/activate && pip install -e . && sudo systemctl restart boxdme && systemctl is-active boxdme
+sudo systemctl link /home/liefwerk/apps/boxdme/deploy/boxdme-deploy.service
+sudo systemctl enable --now /home/liefwerk/apps/boxdme/deploy/boxdme-deploy.path
+```
+
+### Check or force a deploy
+
+```bash
+touch /home/liefwerk/apps/boxdme/.deploy-trigger           # redeploy what is on disk
+sudo journalctl -u boxdme-deploy.service -n 20 --no-pager  # last deploy log
+systemctl show boxdme.service -p ActiveEnterTimestamp      # when the app last restarted
 ```
 
 ## Storage and privacy

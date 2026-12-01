@@ -9,14 +9,14 @@ steps:
       - pip install --quiet --root-user-action=ignore -e . pytest
       - pytest -q
 
-  # Only the code is replaced: .env, .venv and boxdme.sqlite3 in /deploy are kept.
-  # Touching .deploy-trigger makes systemd on the host (boxdme-deploy.path)
-  # reinstall dependencies and restart boxdme.service.
+  # Only the code and systemd units are replaced: .env, .venv and boxdme.sqlite3
+  # in /deploy are kept. Touching .deploy-trigger makes systemd on the host
+  # (boxdme-deploy.path) reload units, reinstall dependencies and restart the app.
   - name: deploy
     image: alpine:latest
     volumes:
       - /home/liefwerk/apps/boxdme:/deploy
     commands:
-      - rm -rf /deploy/app
-      - cp -r app pyproject.toml README.md /deploy/
+      - rm -rf /deploy/app /deploy/deploy
+      - cp -r app deploy pyproject.toml README.md /deploy/
       - touch /deploy/.deploy-trigger

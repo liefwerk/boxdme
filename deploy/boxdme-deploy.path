@@ -1,6 +1,5 @@
 # Watches the file the Woodpecker pipeline touches after copying new code.
-# Install: sudo cp deploy/boxdme-deploy.* /etc/systemd/system/
-#          sudo systemctl daemon-reload && sudo systemctl enable --now boxdme-deploy.path
+# One-time install (links, so CI updates to these files are picked up): see README "Deploy".
 [Unit]
 Description=Redeploy boxdme when CI drops new code
 

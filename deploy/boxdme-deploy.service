@@ -6,6 +6,8 @@ Type=oneshot
 User=liefwerk
 WorkingDirectory=/home/liefwerk/apps/boxdme
 # "+" runs that line as root despite User=. CI copies files as root, so hand them back first.
-ExecStart=+chown -R liefwerk:liefwerk /home/liefwerk/apps/boxdme/app /home/liefwerk/apps/boxdme/pyproject.toml /home/liefwerk/apps/boxdme/README.md
+ExecStart=+chown -R liefwerk:liefwerk /home/liefwerk/apps/boxdme/app /home/liefwerk/apps/boxdme/deploy /home/liefwerk/apps/boxdme/pyproject.toml /home/liefwerk/apps/boxdme/README.md
 ExecStart=/home/liefwerk/apps/boxdme/.venv/bin/pip install --quiet -e /home/liefwerk/apps/boxdme
+# Units are linked from deploy/, so pick up any changes CI just copied in.
+ExecStart=+systemctl daemon-reload
 ExecStart=+systemctl restart boxdme.service
