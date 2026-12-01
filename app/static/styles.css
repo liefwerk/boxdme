@@ -601,6 +601,7 @@ a {
 
 .film-row {
   position: relative;
+  display: flex;
   overflow: hidden;
   padding: var(--space-2);
   border-radius: var(--radius-sm);
@@ -608,25 +609,36 @@ a {
   border: 1px solid rgba(100, 120, 150, 0.1);
 }
 
+/* Tall enough that the uncropped 2:3 poster reads well (100px wide). */
+.film-row.has-backdrop {
+  min-height: 150px;
+}
+
 .film-row-backdrop {
   position: absolute;
   right: 0;
   top: 0;
   bottom: 0;
-  width: min(42%, 140px);
+  /* Full row height at the poster's 2:3 ratio, so the whole poster shows uncropped. */
+  aspect-ratio: 2 / 3;
+  max-width: 42%;
   background-image: var(--film-poster);
-  background-size: cover;
-  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: right center;
   opacity: 0.5;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to left, black 0%, black 32%, transparent 100%);
-  mask-image: linear-gradient(to left, black 0%, black 32%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, black 0%, black 60%, transparent 100%);
+  mask-image: linear-gradient(to left, black 0%, black 60%, transparent 100%);
 }
 
 .film-row-inner {
   position: relative;
   z-index: 1;
-  max-width: calc(100% - 72px);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  max-width: calc(100% - 96px);
 }
 
 .film-title {
@@ -638,7 +650,10 @@ a {
 }
 
 .film-row-copy {
-  display: grid;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-1);
 }
 
@@ -654,10 +669,20 @@ a {
   letter-spacing: 0.02em;
 }
 
+/* Pinned to the bottom of the row. */
 .film-link-line {
   margin: 0;
+  margin-top: auto;
   font-size: 0.82rem;
   line-height: 1.2;
+}
+
+.external-link-icon {
+  margin-left: 3px;
+  font-size: 1.15em;
+  line-height: 1;
+  text-decoration: none;
+  display: inline-block;
 }
 
 .chips {
@@ -671,12 +696,17 @@ a {
   margin: 0;
 }
 
+.chips-compact {
+  gap: 4px;
+}
+
 .chip {
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: rgba(58, 90, 130, 0.28);
   color: #c8d8ec;
-  padding: var(--space-1) 10px;
-  font-size: 0.85rem;
+  padding: 2px 7px;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
 @media (max-width: 900px) {
@@ -744,4 +774,16 @@ a {
     flex: 1 1 100%;
     max-width: 100%;
   }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
