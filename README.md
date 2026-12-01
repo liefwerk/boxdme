@@ -50,6 +50,17 @@ sudo systemctl link /home/liefwerk/apps/boxdme/deploy/boxdme-deploy.service
 sudo systemctl enable --now /home/liefwerk/apps/boxdme/deploy/boxdme-deploy.path
 ```
 
+### Changing the units
+
+- **`boxdme-deploy.service`**: a change takes effect one deploy late. The deploy that ships it
+  still runs the previous version, which reloads systemd at the end; the next deploy uses the new
+  one. To apply it right away, `touch .deploy-trigger` once after the pipeline finishes.
+- **`boxdme-deploy.path`**: picked up by that same reload (if the watched path changes, check
+  `systemctl status boxdme-deploy.path` afterwards).
+- **A new unit file in `deploy/`**: not linked automatically; run `systemctl link` /
+  `systemctl enable` for it once, like in the setup above.
+- **`boxdme.service`** (the app itself) is not in the repo; edit it on the server as usual.
+
 ### Check or force a deploy
 
 ```bash
