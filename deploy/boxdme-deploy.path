@@ -1,0 +1,11 @@
+# Watches the file the Woodpecker pipeline touches after copying new code.
+# Install: sudo cp deploy/boxdme-deploy.* /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now boxdme-deploy.path
+[Unit]
+Description=Redeploy boxdme when CI drops new code
+
+[Path]
+PathChanged=/home/liefwerk/apps/boxdme/.deploy-trigger
+
+[Install]
+WantedBy=multi-user.target

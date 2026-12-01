@@ -3,3 +3,4 @@
 __pycache__/
 *.pyc
 boxdme.sqlite3
+.deploy-trigger
