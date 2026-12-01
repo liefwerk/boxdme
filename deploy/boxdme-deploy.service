@@ -3,8 +3,9 @@ Description=Install boxdme dependencies and restart the app
 
 [Service]
 Type=oneshot
+User=liefwerk
 WorkingDirectory=/home/liefwerk/apps/boxdme
-# CI copies files as root; hand them back to the app user.
-ExecStart=/usr/bin/chown -R liefwerk:liefwerk /home/liefwerk/apps/boxdme/app /home/liefwerk/apps/boxdme/pyproject.toml /home/liefwerk/apps/boxdme/README.md
-ExecStart=/usr/bin/runuser -u liefwerk -- /home/liefwerk/apps/boxdme/.venv/bin/pip install --quiet -e /home/liefwerk/apps/boxdme
-ExecStart=/usr/bin/systemctl restart boxdme.service
+# "+" runs that line as root despite User=. CI copies files as root, so hand them back first.
+ExecStart=+chown -R liefwerk:liefwerk /home/liefwerk/apps/boxdme/app /home/liefwerk/apps/boxdme/pyproject.toml /home/liefwerk/apps/boxdme/README.md
+ExecStart=/home/liefwerk/apps/boxdme/.venv/bin/pip install --quiet -e /home/liefwerk/apps/boxdme
+ExecStart=+systemctl restart boxdme.service
