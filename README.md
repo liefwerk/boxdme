@@ -34,7 +34,7 @@ Every push to `main` deploys automatically through Woodpecker (`.woodpecker.yaml
 
 1. The `test` step runs `pytest`; a failure stops the deploy.
 2. The `deploy` step copies `app/`, `deploy/`, `pyproject.toml` and `README.md` into
-   `/home/liefwerk/apps/boxdme` (`.env`, `.venv` and `boxdme.sqlite3` are left alone)
+   `/<path_to_root_folder>/boxdme` (`.env`, `.venv` and `boxdme.sqlite3` are left alone)
    and touches `.deploy-trigger`.
 3. On the server, `boxdme-deploy.path` sees the trigger and runs `boxdme-deploy.service`, which
    fixes file ownership, runs `pip install -e .`, reloads systemd and restarts `boxdme.service`.
@@ -46,8 +46,8 @@ The Woodpecker repo must be **trusted** (with volumes allowed) for the host moun
 The units are linked rather than copied, so later changes to `deploy/` arrive with the next deploy:
 
 ```bash
-sudo systemctl link /home/liefwerk/apps/boxdme/deploy/boxdme-deploy.service
-sudo systemctl enable --now /home/liefwerk/apps/boxdme/deploy/boxdme-deploy.path
+sudo systemctl link /<path_to_root_folder>/boxdme/deploy/boxdme-deploy.service
+sudo systemctl enable --now /<path_to_root_folder>/boxdme/deploy/boxdme-deploy.path
 ```
 
 ### Changing the units
@@ -64,7 +64,7 @@ sudo systemctl enable --now /home/liefwerk/apps/boxdme/deploy/boxdme-deploy.path
 ### Check or force a deploy
 
 ```bash
-touch /home/liefwerk/apps/boxdme/.deploy-trigger           # redeploy what is on disk
+touch /<path_to_root_folder>/boxdme/.deploy-trigger           # redeploy what is on disk
 sudo journalctl -u boxdme-deploy.service -n 20 --no-pager  # last deploy log
 systemctl show boxdme.service -p ActiveEnterTimestamp      # when the app last restarted
 ```
